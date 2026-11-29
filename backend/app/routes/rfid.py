@@ -169,18 +169,27 @@ def capturar_uid_bluetooth(datos: RFIDUIDCaptura, x_reader_token: str = Header(d
 
 @router.post("/heartbeat")
 def heartbeat(codigo_dispositivo: str, x_reader_token: str = Header(default=""),
-              tipo: str = Query(default="bluetooth")):
+              tipo: str = Query(default="bluetooth"),
+              estado: str = Query(default="conectado")):
     """Actualiza el contacto del lector HC-05 mientras RFCOMM está abierto."""
     _validar_lector(x_reader_token)
     if tipo != "bluetooth":
         raise HTTPException(status_code=422, detail="Tipo de conexión no válido.")
+    if estado not in {"conectado", "desconectado"}:
+        raise HTTPException(status_code=422, detail="Estado Bluetooth no válido.")
+    if estado == "desconectado":
+        global _bluetooth_last_seen, _bluetooth_device_code
+        with _bluetooth_status_lock:
+            if _bluetooth_device_code == codigo_dispositivo:
+                _bluetooth_last_seen = None
+                _bluetooth_device_code = None
+        return {"estado": "desconectado"}
     ahora = datetime.now(ZONA)
     try:
         with obtener_conexion() as conn, conn.cursor() as cur:
             cur.execute('UPDATE "Dispositivos" SET "Ultimo_Contacto"=%s WHERE "Codigo_Dispositivo"=%s AND lower("Estado")=%s RETURNING "Id_Dispositivo"', (ahora, codigo_dispositivo, "activo"))
             if cur.fetchone() is None:
                 raise HTTPException(status_code=403, detail="Lector desconocido o inactivo.")
-        global _bluetooth_last_seen, _bluetooth_device_code
         with _bluetooth_status_lock:
             _bluetooth_last_seen = time.time()
             _bluetooth_device_code = codigo_dispositivo

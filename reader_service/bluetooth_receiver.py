@@ -6,6 +6,7 @@ import argparse
 import logging
 import os
 import re
+import select
 import time
 
 import requests
@@ -63,13 +64,13 @@ class BluetoothReceiver:
 
     def reportar_estado(self, estado: str = "conectado",
                         session: requests.Session | None = None) -> bool:
-        if estado != "conectado":
+        if estado not in {"conectado", "desconectado"}:
             return False
         client = session or requests
         try:
             response = client.post(
                 self.heartbeat_endpoint,
-                params={"codigo_dispositivo": self.device_code, "tipo": "bluetooth"},
+                params={"codigo_dispositivo": self.device_code, "tipo": "bluetooth", "estado": estado},
                 headers={"X-Reader-Token": self.reader_token},
                 timeout=5,
             )
@@ -127,15 +128,22 @@ class BluetoothReceiver:
                 with serial.Serial(self.port, self.baud, timeout=1) as connection:
                     LOG.info("Bluetooth conectado en %s", self.port)
                     next_heartbeat = 0.0
+                    monitor = select.poll()
+                    monitor.register(connection.fileno(), select.POLLHUP | select.POLLERR | select.POLLNVAL)
                     while True:
+                        if monitor.poll(0):
+                            raise SerialException("El enlace RFCOMM se cerró")
                         if time.monotonic() >= next_heartbeat:
                             if not self.reportar_estado("conectado"):
                                 LOG.warning("FastAPI no confirmó el heartbeat del receptor Bluetooth")
                             next_heartbeat = time.monotonic() + self.heartbeat_seconds
                         raw = connection.readline()
+                        if monitor.poll(0):
+                            raise SerialException("El enlace RFCOMM se cerró")
                         if raw:
                             self.procesar_linea(raw.decode("ascii", errors="replace"))
             except (SerialException, OSError) as exc:
+                self.reportar_estado("desconectado")
                 LOG.error("Sin conexión Bluetooth en %s: %s. Reintentando en %.1f s", self.port, exc, self.reconnect_seconds)
                 time.sleep(self.reconnect_seconds)
 
