@@ -17,6 +17,7 @@ from app.routes import rfid as rutas_rfid
 from app.routes import configuracion as rutas_configuracion
 from app.routes import horarios as rutas_horarios
 from app.routes import notificaciones as rutas_notificaciones
+from app.routes import permisos_salida as rutas_permisos_salida
 app = FastAPI(
     title="EduTrack API",
     description="API para el sistema escolar de control de acceso y asistencia.",
@@ -48,6 +49,7 @@ app.include_router(rutas_rfid.router)
 app.include_router(rutas_configuracion.router)
 app.include_router(rutas_horarios.router)
 app.include_router(rutas_notificaciones.router)
+app.include_router(rutas_permisos_salida.router)
 
 
 @app.get("/health", tags=["Estado"])

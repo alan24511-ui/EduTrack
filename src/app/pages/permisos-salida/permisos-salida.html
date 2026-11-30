@@ -1,0 +1,81 @@
+<app-layout>
+  <div class="p-4 p-lg-5 text-primary">
+    <header class="mb-4">
+      <h2 class="fs-2 fw-bolder mb-1">Permisos de salida</h2>
+      <p class="fs-5 fw-medium mb-0">Autoriza una salida con las tarjetas RFID de maestra y alumno.</p>
+    </header>
+
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+
+    <section class="card rounded-4 shadow-sm mb-4">
+      <div class="card-body p-4 p-lg-5">
+        <div class="row align-items-center g-4">
+          <div class="col-12 col-lg-7">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="rounded-circle bg-primary-subtle p-3 fs-3" aria-hidden="true">⌁</span>
+              <div>
+                <span class="small text-secondary">Estado del proceso RFID</span>
+                <h3 class="fs-4 fw-bolder mb-0" aria-live="polite">{{ tituloEstado() }}</h3>
+              </div>
+            </div>
+            @if (flujo()?.maestra) { <p class="mb-2"><span class="fw-semibold">Maestra:</span> {{ flujo()?.maestra }}</p> }
+            @if (flujo()?.estado === 'esperando_alumno') {
+              <p class="mb-2">Acerca la tarjeta del alumno antes de <strong>{{ flujo()?.expiraEn }} s</strong>.</p>
+            }
+            @if (flujo()?.alumno) { <p class="mb-2"><span class="fw-semibold">Alumno:</span> {{ flujo()?.alumno }}</p> }
+            @if (flujo()?.estado === 'tarjeta_no_registrada' && flujo()?.error) {
+              <div class="alert alert-warning mt-3 mb-0">{{ flujo()?.error }}</div>
+            }
+            @if (flujo()?.permiso; as permiso) {
+              <div class="alert alert-success border-2 mt-3 mb-0" role="status">
+                <div class="fs-3 fw-bolder">{{ permiso.maestra }} dejó salir a {{ permiso.alumno }}</div>
+                <div>{{ fechaHora(permiso.fechaHora) }} · Dispositivo {{ permiso.codigoDispositivo }}</div>
+              </div>
+            }
+          </div>
+          <div class="col-12 col-lg-5 d-flex flex-column gap-2">
+            <p class="text-secondary mb-1">El lector envía las tarjetas directamente. La segunda lectura debe llegar en 15 segundos.</p>
+            <button type="button" class="btn btn-primary btn-lg rounded-3 fw-bold" (click)="iniciar()">
+              {{ flujo()?.estado === 'esperando_maestra' || flujo()?.estado === 'esperando_alumno' ? 'Reiniciar proceso' : 'Iniciar lectura RFID' }}
+            </button>
+            @if (flujo()?.estado === 'esperando_maestra' || flujo()?.estado === 'esperando_alumno') {
+              <button type="button" class="btn btn-outline-secondary rounded-3 fw-semibold" (click)="cancelar()">Cancelar operación</button>
+            }
+            @if (flujo()?.codigoDispositivo) { <span class="small text-secondary text-center">Lector: {{ flujo()?.codigoDispositivo }}</span> }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card rounded-4 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+          <div><h3 class="fs-4 fw-bolder mb-0">Historial de permisos</h3><span class="text-secondary">Registros consultados desde el backend</span></div>
+          <form class="row g-2" (ngSubmit)="buscar()">
+            <div class="col-12 col-sm"><label class="form-label small mb-1" for="buscarPermiso">Maestra o alumno</label><input id="buscarPermiso" name="buscar" [(ngModel)]="buscarTexto" class="form-control" placeholder="Buscar nombre"></div>
+            <div class="col-6 col-sm"><label class="form-label small mb-1" for="desdePermiso">Desde</label><input id="desdePermiso" name="desde" type="date" [(ngModel)]="desde" class="form-control"></div>
+            <div class="col-6 col-sm"><label class="form-label small mb-1" for="hastaPermiso">Hasta</label><input id="hastaPermiso" name="hasta" type="date" [(ngModel)]="hasta" class="form-control"></div>
+            <div class="col-12 col-sm-auto d-flex align-items-end"><button class="btn btn-outline-primary w-100" [disabled]="cargando()">Buscar</button></div>
+          </form>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Maestra</th><th>Alumno</th><th>Fecha</th><th>Hora</th><th>Dispositivo</th><th>Estado</th></tr></thead>
+            <tbody>
+              @for (permiso of filas(); track permiso.id) {
+                <tr>
+                  <td>{{ permiso.maestra }}</td><td>{{ permiso.alumno }}</td>
+                  <td>{{ fechaHora(permiso.fechaHora).split(' · ')[0] }}</td><td>{{ fechaHora(permiso.fechaHora).split(' · ')[1] }}</td>
+                  <td>{{ permiso.codigoDispositivo }}</td>
+                  <td><span class="badge text-bg-success">{{ permiso.estado }}</span></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6" class="text-center text-secondary py-4">{{ cargando() ? 'Cargando historial…' : 'No hay permisos para los filtros seleccionados.' }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</app-layout>

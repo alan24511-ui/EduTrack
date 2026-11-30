@@ -147,3 +147,17 @@ class RFIDUIDCaptura(BaseModel):
         if len(self.uid) not in (8, 14, 20):
             raise ValueError("UID hexadecimal no soportado.")
         return self
+
+
+class PermisoSalidaCrear(BaseModel):
+    uid_maestro: str = Field(min_length=8, max_length=20, pattern=r"^[0-9A-Fa-f]+$")
+    uid_alumno: str = Field(min_length=8, max_length=20, pattern=r"^[0-9A-Fa-f]+$")
+    codigo_dispositivo: str = Field(min_length=1, max_length=120)
+
+    @model_validator(mode="after")
+    def validar_uids(self):
+        if len(self.uid_maestro) not in (8, 14, 20) or len(self.uid_alumno) not in (8, 14, 20):
+            raise ValueError("Los UID deben corresponder a 4, 7 o 10 bytes.")
+        if self.uid_maestro.upper() == self.uid_alumno.upper():
+            raise ValueError("Las tarjetas de maestra y alumno deben ser distintas.")
+        return self

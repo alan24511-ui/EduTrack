@@ -27,6 +27,7 @@ export class Sidebar {
     { texto: 'Estudiantes', icono: 'img/v38_51.png', ruta: '/estudiantes' },
     { texto: 'Importar estudiantes', icono: 'img/v38_51.png', ruta: '/admin/importar-estudiantes' },
     { texto: 'Historial', icono: 'img/v38_53.png', ruta: '/historial' },
+    { texto: 'Permisos de salida', icono: 'img/v38_53.png', ruta: '/permisos-salida' },
     { texto: 'Horarios', icono: 'img/v38_56.png', ruta: '/horarios' },
     { texto: 'Configuración', icono: 'img/v38_55.png', ruta: '/configuracion' },
   ];

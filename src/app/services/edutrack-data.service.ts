@@ -80,6 +80,26 @@ export interface FilaImportacionEstudiante {
   valida: boolean; errores: string[];
 }
 
+export interface EstadoPermisoSalida {
+  estado: 'inactivo' | 'esperando_maestra' | 'validando_maestra' | 'esperando_alumno' | 'registrando' | 'permiso_autorizado' | 'tarjeta_no_registrada' | 'operacion_cancelada';
+  maestra: string | null;
+  alumno: string | null;
+  permiso: { id: number; maestra: string; alumno: string; fechaHora: string; codigoDispositivo: string; estado: string } | null;
+  codigoDispositivo: string | null;
+  expiraEn: number | null;
+  error: string | null;
+}
+
+export interface PermisoSalida {
+  id: number;
+  maestra: string;
+  alumno: string;
+  fechaHora: string;
+  codigoDispositivo: string;
+  estado: string;
+  idAlumno: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class EduTrackDataService {
   private readonly base = environment.apiUrl;
@@ -111,6 +131,20 @@ export class EduTrackDataService {
   }
   cancelarLecturaRFID(captureId: string) { return this.http.post<{ cancelada: boolean }>(`${this.base}/rfid/reader/cancel`, { capture_id: captureId }); }
   eventosLector(after = 0) { return this.http.get<{ lastId: number; eventos: EventoLector[] }>(`${this.base}/rfid/reader/events`, { params: { after } }); }
+  estadoPermisoSalida() { return this.http.get<EstadoPermisoSalida>(`${this.base}/permisos-salida/lector`); }
+  iniciarPermisoSalida() { return this.http.post<EstadoPermisoSalida>(`${this.base}/permisos-salida/lector/iniciar`, {}); }
+  cancelarPermisoSalida() { return this.http.post<EstadoPermisoSalida>(`${this.base}/permisos-salida/lector/cancelar`, {}); }
+  historialPermisosSalida(filters: { desde?: string; hasta?: string; q?: string } = {}) {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(filters)) if (value) params = params.set(key, value);
+    return this.http.get<PermisoSalida[]>(`${this.base}/permisos-salida`, { params });
+  }
+  permisosSalidaAlumno(id: number, desde?: string, hasta?: string) {
+    let params = new HttpParams();
+    if (desde) params = params.set('desde', desde);
+    if (hasta) params = params.set('hasta', hasta);
+    return this.http.get<PermisoSalida[]>(`${this.base}/permisos-salida/alumno/${id}`, { params });
+  }
   reemplazarTarjeta(id: number, data: { uid: string; id_estudiante: number; propietario: string | null; vigencia_inicio: string | null; vigencia_termino: string | null }) {
     return this.http.put<Tarjeta>(`${this.base}/tarjetas/${id}`, data);
   }

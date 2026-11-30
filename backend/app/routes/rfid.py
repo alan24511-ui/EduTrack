@@ -157,6 +157,12 @@ def capturar_uid_bluetooth(datos: RFIDUIDCaptura, x_reader_token: str = Header(d
         codigo_esperado = _bluetooth_device_code
     if not codigo_esperado or datos.codigo_dispositivo != codigo_esperado:
         raise HTTPException(status_code=403, detail="Lector Bluetooth desconocido o no autorizado.")
+    # Si el administrador inició permisos de salida, estas lecturas se consumen
+    # exclusivamente en ese flujo y no se reenvían a la asistencia normal.
+    from app.routes.permisos_salida import capturar_lectura_permiso
+    permiso_capturado = capturar_lectura_permiso(datos.uid, datos.codigo_dispositivo)
+    if permiso_capturado is not None:
+        return {"capturada": permiso_capturado, "flujo": "permiso_salida"}
     global _bluetooth_capture
     with _bluetooth_capture_lock:
         capture = _bluetooth_capture
