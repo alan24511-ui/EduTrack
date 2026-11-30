@@ -64,6 +64,7 @@ export class ConfiguracionPapas implements OnInit {
           if (estado === 'registrado') this.mensaje.set('Preferencias guardadas y este dispositivo quedó registrado para notificaciones.');
           else if (estado === 'denegado') this.error.set('El navegador tiene bloqueadas las notificaciones. Puedes habilitarlas en los permisos del sitio.');
           else if (estado === 'no_configurado') this.mensaje.set('Preferencia guardada. Firebase se activará cuando se configure el proyecto.');
+          else if (estado === 'no_disponible') this.error.set('Se guardó la preferencia, pero este navegador no ofrece las APIs necesarias para FCM Web.');
           else if (estado === 'error') this.error.set('Se guardó la preferencia, pero no fue posible registrar este dispositivo.');
         });
       },

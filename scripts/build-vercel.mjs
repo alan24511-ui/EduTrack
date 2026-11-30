@@ -34,7 +34,7 @@ if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
 try {
   await writeFile(
     configFile,
-    `window.__EDUTRACK_CONFIG__ = ${JSON.stringify({ apiUrl: parsedUrl.origin + parsedUrl.pathname.replace(/\/$/, ''), firebase })};\n`,
+    `;(function (scope) { scope.__EDUTRACK_CONFIG__ = ${JSON.stringify({ apiUrl: parsedUrl.origin + parsedUrl.pathname.replace(/\/$/, ''), firebase })}; })(self);\n`,
     'utf8',
   );
   const result = spawnSync('npx', ['ng', 'build', '--configuration', 'production'], {

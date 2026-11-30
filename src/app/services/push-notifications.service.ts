@@ -28,7 +28,7 @@ export class PushNotificationsService {
   readonly estado = signal<EstadoPermisoPush>('no_configurado');
   readonly mensajeRecibido = signal<{ title?: string; body?: string; data?: Record<string, string> } | null>(null);
   private messaging?: FirebaseMessagingCompat;
-  private listening = false;
+  private unsubscribeMessage?: () => void;
 
   /** Refresca el token sin pedir permiso si el tutor ya lo había autorizado. */
   actualizarTokenSiPermitido(): void {
@@ -67,7 +67,7 @@ export class PushNotificationsService {
       }
       if (!window.firebase.apps.length) window.firebase.initializeApp(config);
       this.messaging = window.firebase.messaging();
-      const sw = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+      const sw = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
       const token = await this.messaging.getToken({ vapidKey: config.vapidKey, serviceWorkerRegistration: sw });
       if (!token) throw new Error('Firebase no devolvió un token para este dispositivo.');
       await firstValueFrom(this.http.put(`${environment.apiUrl}/notificaciones/dispositivo`, { token }));
@@ -76,7 +76,7 @@ export class PushNotificationsService {
       return this.estado();
     } catch (error) {
       this.estado.set('error');
-      console.warn('No fue posible activar las notificaciones push.', error);
+      console.warn('No fue posible activar las notificaciones push.');
       return this.estado();
     }
   }
@@ -85,30 +85,45 @@ export class PushNotificationsService {
     try {
       const config = environment.firebase;
       if (!config?.apiKey || !config.projectId || !config.messagingSenderId || !config.appId || !config.vapidKey) return;
+      if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted'
+        || !('serviceWorker' in navigator)) {
+        this.estado.set('no_disponible');
+        return;
+      }
       if (!this.messaging && window.firebase && await window.firebase.messaging.isSupported()) {
         if (!window.firebase.apps.length) window.firebase.initializeApp(config);
         this.messaging = window.firebase.messaging();
       }
       if (!this.messaging) return;
-      const sw = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+      const sw = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
       const token = await this.messaging.getToken({ vapidKey: config.vapidKey, serviceWorkerRegistration: sw });
       if (token) await firstValueFrom(this.http.delete(`${environment.apiUrl}/notificaciones/dispositivo`, { body: { token } }));
       this.estado.set('no_disponible');
     } catch (error) {
       this.estado.set('error');
-      console.warn('No fue posible desactivar este dispositivo.', error);
+      console.warn('No fue posible desactivar este dispositivo.');
     }
   }
 
   private escucharPrimerPlano(): void {
-    if (!this.messaging || this.listening) return;
-    this.listening = true;
-    this.messaging.onMessage((payload) => this.zone.run(() => {
+    if (!this.messaging || this.unsubscribeMessage) return;
+    this.unsubscribeMessage = this.messaging.onMessage((payload) => this.zone.run(() => {
       this.mensajeRecibido.set({
         title: payload.notification?.title,
         body: payload.notification?.body,
         data: payload.data,
       });
+      if (typeof window !== 'undefined' && 'Notification' in window
+        && Notification.permission === 'granted' && payload.notification?.title) {
+        const notification = new Notification(payload.notification.title, {
+          body: payload.notification.body,
+          tag: payload.data?.['eventoId'] || undefined,
+        });
+        notification.onclick = () => {
+          window.focus();
+          notification.close();
+        };
+      }
     }));
   }
 }
