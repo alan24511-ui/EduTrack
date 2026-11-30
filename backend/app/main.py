@@ -6,6 +6,7 @@ from psycopg import Error as PsycopgError
 
 from app.config import obtener_settings
 from app.database import obtener_conexion
+from app.firebase_service import obtener_app_firebase
 from app.routes import auth as rutas_auth
 from app.routes import vinculacion as rutas_vinculacion
 from app.routes import estudiantes as rutas_estudiantes
@@ -54,6 +55,26 @@ def health_check():
     return {
         "status": "ok",
         "message": "EduTrack API funcionando correctamente",
+    }
+
+@app.get("/health/firebase", tags=["Estado"])
+def comprobar_firebase():
+    try:
+        app_firebase = obtener_app_firebase()
+    except Exception:
+        app_firebase = None
+
+    if app_firebase is None:
+        return {
+            "status": "error",
+            "firebase": "not_configured",
+            "message": "Firebase Admin no pudo inicializarse.",
+        }
+
+    return {
+        "status": "ok",
+        "firebase": "connected",
+        "project_id": app_firebase.project_id,
     }
 
 @app.get("/health/db", tags=["Estado"])
