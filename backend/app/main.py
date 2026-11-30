@@ -27,12 +27,14 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     # El dominio de producción también queda permitido aunque CORS_ORIGINS
-    # se haya sobrescrito en Render. Está declarado en render.yaml.
+    # se haya sobrescrito en Render. Los previews de este proyecto Vercel
+    # tienen sufijos de rama/commit y se autorizan mediante allow_origin_regex.
     allow_origins=list(dict.fromkeys([
         *obtener_settings().lista_cors_origins,
          "http://localhost:4200",
         "https://edu-track-c4ka.vercel.app",
     ])),
+    allow_origin_regex=r"https://edu-track-c4ka(?:-[a-z0-9-]+)?\.vercel\.app",
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Accept", "Authorization", "Content-Type", "X-Ingesta-Token"],
