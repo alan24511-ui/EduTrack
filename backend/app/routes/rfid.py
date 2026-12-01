@@ -217,7 +217,7 @@ def procesar_lectura(datos: LecturaRFIDEntrada, background_tasks: BackgroundTask
     uid = datos.uid.upper()
     ahora = datetime.now(ZONA)
     def respuesta(resultado, mensaje, nombre=None, evento=None, hora=None):
-        return {
+        respuesta_lectura = {
             "resultado": resultado,
             "uid": uid,
             "estudiante": nombre,
@@ -226,6 +226,8 @@ def procesar_lectura(datos: LecturaRFIDEntrada, background_tasks: BackgroundTask
             "hora": hora or ahora.strftime("%H:%M:%S"),
             "mensaje": mensaje,
         }
+        registrar_evento_lector(respuesta_lectura)
+        return respuesta_lectura
 
     try:
         with obtener_conexion() as conn, conn.cursor() as cur:
