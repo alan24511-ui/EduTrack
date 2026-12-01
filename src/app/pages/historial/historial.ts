@@ -24,6 +24,7 @@ export class Historial implements OnInit, OnDestroy {
   estado = '';
   private ultimoEventoLector = 0;
   private eventosTimer: ReturnType<typeof setInterval> | null = null;
+  private historialTimer: ReturnType<typeof setInterval> | null = null;
   private eventosPollingDisponible = true;
   constructor(private readonly api: EduTrackDataService) {}
   ngOnInit(): void {
@@ -34,8 +35,14 @@ export class Historial implements OnInit, OnDestroy {
     this.buscar();
     this.consultarEventosLector();
     this.eventosTimer = setInterval(() => this.consultarEventosLector(), 3000);
+    // La cola de eventos del lector puede estar vacía o reiniciarse al desplegar.
+    // Consultar el historial directamente mantiene la tabla al día en esos casos.
+    this.historialTimer = setInterval(() => this.buscar(), 15000);
   }
-  ngOnDestroy(): void { if (this.eventosTimer) clearInterval(this.eventosTimer); }
+  ngOnDestroy(): void {
+    if (this.eventosTimer) clearInterval(this.eventosTimer);
+    if (this.historialTimer) clearInterval(this.historialTimer);
+  }
 
   private consultarEventosLector(): void {
     if (!this.eventosPollingDisponible) return;
@@ -63,6 +70,7 @@ export class Historial implements OnInit, OnDestroy {
   }
 
   buscar(): void {
+    if (this.cargando()) return;
     this.error.set(null); this.cargando.set(true);
     this.api.historial({ desde: this.desde, hasta: this.hasta, q: this.q, grupo: this.grupo }).subscribe({
       next: (rows) => {
