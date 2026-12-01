@@ -1,0 +1,129 @@
+/* Shared responsive adjustments for the Bootstrap based screens. */
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+app-sidebar {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .row > app-sidebar {
+    flex: 0 0 auto;
+    width: 25%;
+  }
+
+  .row > app-sidebar + main {
+    flex: 0 0 auto;
+    width: 75%;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1400px) {
+  .row > app-sidebar {
+    width: 16.666667%;
+  }
+
+  .row > app-sidebar + main {
+    width: 83.333333%;
+  }
+}
+
+@media (max-width: 767.98px) {
+  app-sidebar {
+    position: relative;
+    z-index: 1030;
+    padding: 0.75rem 0 !important;
+    box-shadow: 0 2px 12px rgb(20 24 75 / 14%);
+  }
+
+  app-sidebar > div:first-child {
+    padding-inline: 1rem !important;
+    margin-bottom: 0 !important;
+  }
+
+  app-sidebar > div:first-child img {
+    width: 48px;
+  }
+
+  app-sidebar > div:first-child h1 {
+    font-size: 1.25rem !important;
+  }
+
+  #menu-principal {
+    padding: 0.75rem 0.5rem 0;
+    gap: 0.25rem;
+  }
+
+  #menu-principal .nav-link {
+    padding: 0.7rem 0.75rem !important;
+    white-space: normal !important;
+    border-radius: 0.65rem;
+  }
+
+  app-sidebar app-logout-button {
+    padding: 0.25rem 0.5rem 0;
+  }
+
+  main {
+    min-width: 0;
+  }
+
+  main > .p-4,
+  main > .p-4.text-primary {
+    padding: 1.15rem !important;
+  }
+
+  main > .p-4.p-lg-5,
+  main > .p-4.p-lg-5.text-primary {
+    padding: 1.15rem !important;
+  }
+
+  main .card-body {
+    padding: 1rem !important;
+  }
+
+  main h1,
+  main h2 {
+    overflow-wrap: anywhere;
+  }
+
+  main header.sticky-top {
+    padding: 0.75rem 1rem !important;
+  }
+
+  main header.sticky-top > div:first-child {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  main .table-responsive {
+    margin-inline: -0.25rem;
+    scrollbar-width: thin;
+  }
+
+  main table {
+    font-size: 0.82rem;
+  }
+
+  main .btn-lg {
+    --bs-btn-padding-y: 0.65rem;
+    --bs-btn-padding-x: 1rem;
+    --bs-btn-font-size: 1rem;
+  }
+}
+
+@media (max-width: 380px) {
+  main > .p-4,
+  main > .p-4.text-primary,
+  main > .p-4.p-lg-5,
+  main > .p-4.p-lg-5.text-primary {
+    padding: 0.85rem !important;
+  }
+}

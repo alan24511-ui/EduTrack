@@ -21,6 +21,7 @@ interface ItemMenu {
 })
 export class Sidebar {
   readonly auth = inject(AuthService);
+  menuAbierto = false;
 
   private readonly itemsAdministrador: ItemMenu[] = [
     { texto: 'Inicio', icono: 'img/v38_50.png', ruta: '/admin' },

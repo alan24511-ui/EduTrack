@@ -1,9 +1,14 @@
 <div class="d-flex align-items-center gap-3 px-4 mb-2 mb-md-4">
     <img src="img/logo_blanco.png" alt="Logotipo AsisTec" width="80" class="img-fluid">
     <h1 class="fs-3 fw-normal mb-0">AsisTec</h1>
+    <button type="button" class="btn btn-outline-light ms-auto d-md-none" (click)="menuAbierto = !menuAbierto"
+        [attr.aria-expanded]="menuAbierto" aria-controls="menu-principal" aria-label="Abrir o cerrar menú">
+        <span aria-hidden="true">{{ menuAbierto ? '✕' : '☰' }}</span>
+    </button>
 </div>
 
-<nav class="nav flex-row flex-nowrap flex-md-column overflow-x-auto flex-grow-1 align-content-start">
+<nav id="menu-principal" class="nav d-none d-md-flex flex-column flex-md-column flex-grow-1 align-content-start"
+    [class.d-flex]="menuAbierto">
     @for (item of items; track item.texto) {
         @if (item.ruta) {
             <a [routerLink]="item.ruta" routerLinkActive="bg-white bg-opacity-25" ariaCurrentWhenActive="page"
@@ -28,4 +33,4 @@
         <span class="small opacity-50">{{ auth.tutor()?.correo }}</span>
     </div>
 </div>
-<app-logout-button clases="btn btn-link text-white text-start text-decoration-none px-4 mt-2" />
+<app-logout-button [clases]="'btn btn-link text-white text-start text-decoration-none px-4 mt-2 ' + (menuAbierto ? 'd-block' : 'd-none') + ' d-md-block'" />
