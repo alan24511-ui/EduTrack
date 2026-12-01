@@ -4,6 +4,7 @@ import { Sidebar } from '../../components/sidebar/sidebar';
 import { EduTrackDataService, Estudiante, EventoLector } from '../../services/edutrack-data.service';
 import { mensajeDeError } from '../../utils/errores';
 import { Subscription } from 'rxjs';
+import { ayudaEventoLector, claseEventoLector, tituloEventoLector } from '../../utils/eventos-lector';
 
 @Component({
   imports: [Sidebar, FormsModule],
@@ -73,12 +74,11 @@ export class Estudiantes implements OnInit, OnDestroy {
   }
 
   claseEventoAsistencia(resultado: EventoLector['resultado']): string {
-    if (resultado === 'ENTRADA_REGISTRADA') return 'alert-success';
-    if (resultado === 'SALIDA_REGISTRADA') return 'alert-primary';
-    if (resultado === 'LECTURA_DUPLICADA') return 'alert-secondary';
-    if (resultado === 'ASISTENCIA_COMPLETA') return 'alert-info';
-    return 'alert-danger';
+    return claseEventoLector(resultado);
   }
+
+  tituloEventoAsistencia(resultado: EventoLector['resultado']): string { return tituloEventoLector(resultado); }
+  ayudaEventoAsistencia(evento: EventoLector): string | null { return ayudaEventoLector(evento); }
 
   get visibles(): Estudiante[] {
     const q = this.buscar.trim().toLocaleLowerCase();

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Layout } from '../../components/layout/layout';
 import { AsistenciaRegistro, EduTrackDataService, EventoLector } from '../../services/edutrack-data.service';
 import { mensajeDeError } from '../../utils/errores';
+import { ayudaEventoLector, claseEventoLector, tituloEventoLector } from '../../utils/eventos-lector';
 
 @Component({
   imports: [Layout, FormsModule, DatePipe],
@@ -58,12 +59,11 @@ export class Historial implements OnInit, OnDestroy {
   }
 
   claseEvento(resultado: EventoLector['resultado']): string {
-    if (resultado === 'ENTRADA_REGISTRADA') return 'alert-success';
-    if (resultado === 'SALIDA_REGISTRADA') return 'alert-primary';
-    if (resultado === 'LECTURA_DUPLICADA') return 'alert-secondary';
-    if (resultado === 'ASISTENCIA_COMPLETA') return 'alert-info';
-    return 'alert-danger';
+    return claseEventoLector(resultado);
   }
+
+  tituloEvento(resultado: EventoLector['resultado']): string { return tituloEventoLector(resultado); }
+  ayudaEvento(evento: EventoLector): string | null { return ayudaEventoLector(evento); }
 
   get visibles(): AsistenciaRegistro[] {
     return this.filas().filter((row) => !this.estado || row.estado === this.estado);

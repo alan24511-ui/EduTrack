@@ -40,7 +40,7 @@ export interface AsistenciaRegistro {
 
 export interface EventoLector {
   id: number;
-  resultado: 'ENTRADA_REGISTRADA' | 'SALIDA_REGISTRADA' | 'LECTURA_DUPLICADA' | 'ASISTENCIA_COMPLETA' | 'TARJETA_NO_REGISTRADA' | 'TARJETA_DESACTIVADA' | 'ERROR_PROCESAMIENTO';
+  resultado: 'ENTRADA_REGISTRADA' | 'SALIDA_REGISTRADA' | 'LECTURA_DUPLICADA' | 'ASISTENCIA_COMPLETA' | 'TARJETA_NO_REGISTRADA' | 'TARJETA_DESACTIVADA' | 'HORARIO_NO_CONFIGURADO' | 'ERROR_PROCESAMIENTO';
   uid: string;
   estudiante: string | null;
   evento: string | null;
