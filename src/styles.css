@@ -59,12 +59,20 @@ app-sidebar {
   #menu-principal {
     padding: 0.75rem 0.5rem 0;
     gap: 0.25rem;
+    flex-direction: row !important;
+    flex-wrap: wrap;
   }
 
   #menu-principal .nav-link {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 0;
     padding: 0.7rem 0.75rem !important;
     white-space: normal !important;
     border-radius: 0.65rem;
+  }
+
+  #menu-principal .nav-link span {
+    overflow-wrap: anywhere;
   }
 
   app-sidebar app-logout-button {
@@ -99,7 +107,27 @@ app-sidebar {
   }
 
   main header.sticky-top > div:first-child {
-    width: 100% !important;
+    width: auto !important;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  main header.sticky-top > div:first-child input {
+    min-width: 0;
+    font-size: 0.9rem;
+  }
+
+  main header.sticky-top > div:last-child {
+    flex: 0 0 auto;
+    gap: 0.65rem !important;
+  }
+
+  main header.sticky-top {
+    gap: 0.75rem !important;
+  }
+
+  main .row > .col,
+  main .row > [class*="col-"] {
     min-width: 0;
   }
 
