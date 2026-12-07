@@ -46,7 +46,7 @@
                                     <img src="img/v42_13.png" alt="" width="40" height="40">
                                     <div class="d-flex flex-column">
                                         <span class="small fw-medium text-primary mb-1">A tiempo</span>
-                                        <span id="stat-a-tiempo" class="fs-2 fw-bold text-success">—</span>
+                                        <span id="stat-a-tiempo" class="fs-2 fw-bold text-success">{{ datos()?.aTiempo ?? '—' }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -57,7 +57,7 @@
                                     <img src="img/v42_26.png" alt="" width="40" height="40">
                                     <div class="d-flex flex-column">
                                         <span class="small fw-medium text-primary mb-1">Retardos</span>
-                                        <span id="stat-retardos" class="fs-2 fw-bold text-warning">—</span>
+                                        <span id="stat-retardos" class="fs-2 fw-bold text-warning">{{ datos()?.retardos ?? '—' }}</span>
                                     </div>
                                 </div>
                             </div>

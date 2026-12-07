@@ -54,6 +54,8 @@ export interface Dashboard {
   totalEstudiantes?: number;
   tarjetasVigentes?: number;
   asistenciasHoy?: number;
+  aTiempo?: number;
+  retardos?: number;
   inasistencias?: number | null;
   ultimosRegistros?: AsistenciaRegistro[];
   lectores?: { nombre: string; estado: string; ultimoContacto: string | null; conectado: boolean }[];

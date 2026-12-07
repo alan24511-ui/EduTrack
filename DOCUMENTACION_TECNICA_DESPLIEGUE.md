@@ -1,4 +1,4 @@
-# Manual técnico de despliegue de ASISTEC
+gitgit# Manual técnico de despliegue de ASISTEC
 
 **Documento:** instalación, operación, despliegue y recuperación<br>
 **Nombre documental:** ASISTEC (provisional; confirmar con el responsable)<br>

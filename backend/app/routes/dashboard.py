@@ -38,11 +38,31 @@ def resumen(usuario: dict = Depends(usuario_verificado)):
             tarjetas_vigentes = cur.fetchone()[0]
             cur.execute('SELECT count(*) FROM "Asistencia" WHERE "Fecha"=%s', (hoy,))
             asistencias_dia = cur.fetchone()[0]
+            cur.execute(
+                'SELECT count(*) FILTER (WHERE lower(a."Estado")=%s), '
+                'count(*) FILTER (WHERE lower(a."Estado")=%s) '
+                'FROM "Asistencia" a WHERE a."Fecha"=%s',
+                ("presente", "retardo", hoy),
+            )
+            a_tiempo, retardos = cur.fetchone()
+            dias = ("lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo")
+            hora_actual = datetime.now(ZONA).time().replace(tzinfo=None)
+            cur.execute(
+                'SELECT count(DISTINCT e."Id_Estudiante") '
+                'FROM "Estudiantes" e JOIN "Horarios" h '
+                'ON lower(btrim(h."Grupo"))=lower(btrim(e."Grupo")) '
+                'WHERE translate(lower(h."Dia_semana"), \'áéíóú\', \'aeiou\')=%s '
+                'AND (h."Hora_de_entrada" + make_interval(mins => COALESCE(h."Tolerancia", 0))) <= %s::time '
+                'AND NOT EXISTS (SELECT 1 FROM "Asistencia" a '
+                'WHERE a."Id_Estudiante"=e."Id_Estudiante" AND a."Fecha"=%s)',
+                (dias[hoy.weekday()], hora_actual, hoy),
+            )
+            inasistencias = cur.fetchone()[0]
             cur.execute('SELECT a."Fecha", a."Hora_Entrada", a."Hora_Salida", a."Estado", e."Nombre", e."Matricula", e."Grupo" FROM "Asistencia" a JOIN "Estudiantes" e ON e."Id_Estudiante"=a."Id_Estudiante" ORDER BY a."Fecha" DESC, a."Hora_Entrada" DESC NULLS LAST LIMIT 10')
             recientes = cur.fetchall()
             cur.execute('SELECT "Nombre", "Estado", "Ultimo_Contacto" FROM "Dispositivos" ORDER BY "Ultimo_Contacto" DESC NULLS LAST')
             dispositivos = cur.fetchall()
-            return {"rol": rol, "totalEstudiantes": total_estudiantes, "tarjetasVigentes": tarjetas_vigentes, "asistenciasHoy": asistencias_dia, "inasistencias": None, "ultimosRegistros": [{"fecha": r[0], "horaEntrada": r[1], "horaSalida": r[2], "estado": r[3], "nombre": r[4], "matricula": r[5], "grupo": r[6]} for r in recientes], "lectores": [{"nombre": r[0], "estado": r[1], "ultimoContacto": r[2], "conectado": bool(r[2] and (datetime.now(ZONA) - r[2].astimezone(ZONA)).total_seconds() < 120)} for r in dispositivos]}
+            return {"rol": rol, "totalEstudiantes": total_estudiantes, "tarjetasVigentes": tarjetas_vigentes, "asistenciasHoy": asistencias_dia, "aTiempo": a_tiempo, "retardos": retardos, "inasistencias": inasistencias, "ultimosRegistros": [{"fecha": r[0], "horaEntrada": r[1], "horaSalida": r[2], "estado": r[3], "nombre": r[4], "matricula": r[5], "grupo": r[6]} for r in recientes], "lectores": [{"nombre": r[0], "estado": r[1], "ultimoContacto": r[2], "conectado": bool(r[2] and (datetime.now(ZONA) - r[2].astimezone(ZONA)).total_seconds() < 120)} for r in dispositivos]}
     except PsycopgError as error:
         raise HTTPException(status_code=503, detail="No fue posible consultar el dashboard.") from error
 
