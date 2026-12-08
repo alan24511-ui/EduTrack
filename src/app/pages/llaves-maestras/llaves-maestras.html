@@ -1,0 +1,63 @@
+<app-layout>
+  <main class="p-4 p-lg-5 text-primary">
+    <header class="mb-4">
+      <h2 class="fs-2 fw-bolder mb-1">Llaves maestras</h2>
+      <p class="fs-5 fw-medium mb-0">Registra y administra las tarjetas RFID autorizadas para permisos de salida.</p>
+    </header>
+
+    @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+    @if (aviso()) { <div class="alert alert-success" role="status">{{ aviso() }}</div> }
+
+    <section class="card rounded-4 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h3 class="fs-5 fw-bolder">{{ editando() === null ? 'Agregar llave maestra' : 'Editar llave maestra' }}</h3>
+        <form (ngSubmit)="guardar()" class="row g-3 align-items-end">
+          <div class="col-12 col-md-4">
+            <label for="maestra-nombre" class="form-label">Nombre de la maestra</label>
+            <input id="maestra-nombre" name="nombre" [(ngModel)]="nombre" class="form-control" required minlength="2" maxlength="150" autocomplete="name">
+          </div>
+          <div class="col-12 col-md-4">
+            <label for="maestra-uid" class="form-label">UID de la tarjeta RFID</label>
+            <input id="maestra-uid" name="uid" [(ngModel)]="uid" class="form-control font-monospace text-uppercase" required minlength="8" maxlength="20" pattern="[0-9A-Fa-f]+" autocomplete="off" aria-describedby="uid-ayuda">
+            <div id="uid-ayuda" class="form-text">UID hexadecimal de 4, 7 o 10 bytes.</div>
+          </div>
+          <div class="col-12 col-md-2">
+            <label for="maestra-estado" class="form-label">Estado</label>
+            <select id="maestra-estado" name="estado" [(ngModel)]="estado" class="form-select">
+              <option value="activo">Activa</option><option value="inactivo">Inactiva</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-2 d-flex gap-2">
+            <button class="btn btn-primary" [disabled]="cargando()">{{ editando() === null ? 'Agregar' : 'Guardar' }}</button>
+            @if (editando() !== null) { <button type="button" class="btn btn-outline-secondary" (click)="limpiar()">Cancelar</button> }
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="card rounded-4 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+          <h3 class="fs-4 fw-bolder mb-0">Llaves registradas</h3>
+          <input class="form-control" style="max-width: 22rem" name="buscar" [(ngModel)]="buscar" placeholder="Buscar nombre, UID o estado" aria-label="Buscar llaves maestras">
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Nombre</th><th>UID</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody>
+              @for (llave of visibles; track llave.id) {
+                <tr>
+                  <td>{{ llave.nombre }}</td><td class="font-monospace">{{ llave.uid }}</td>
+                  <td><span class="badge" [class.text-bg-success]="llave.estado === 'activo'" [class.text-bg-secondary]="llave.estado !== 'activo'">{{ llave.estado === 'activo' ? 'Activa' : 'Inactiva' }}</span></td>
+                  <td><button type="button" class="btn btn-sm btn-outline-primary" (click)="editar(llave)">Editar</button></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="text-center text-secondary py-4">{{ cargando() ? 'Cargando llaves…' : 'No hay llaves maestras registradas.' }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</app-layout>

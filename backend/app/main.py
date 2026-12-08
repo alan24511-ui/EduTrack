@@ -18,6 +18,7 @@ from app.routes import configuracion as rutas_configuracion
 from app.routes import horarios as rutas_horarios
 from app.routes import notificaciones as rutas_notificaciones
 from app.routes import permisos_salida as rutas_permisos_salida
+from app.routes import maestros as rutas_maestros
 app = FastAPI(
     title="EduTrack API",
     description="API para el sistema escolar de control de acceso y asistencia.",
@@ -52,6 +53,7 @@ app.include_router(rutas_configuracion.router)
 app.include_router(rutas_horarios.router)
 app.include_router(rutas_notificaciones.router)
 app.include_router(rutas_permisos_salida.router)
+app.include_router(rutas_maestros.router)
 
 
 @app.get("/health", tags=["Estado"])

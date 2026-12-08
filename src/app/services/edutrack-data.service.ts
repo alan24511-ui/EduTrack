@@ -25,6 +25,8 @@ export interface Tarjeta {
   vigente: boolean;
 }
 
+export interface LlaveMaestra { id: number; nombre: string; uid: string; estado: 'activo' | 'inactivo'; }
+
 export interface AsistenciaRegistro {
   id?: number;
   fecha: string;
@@ -126,6 +128,13 @@ export class EduTrackDataService {
   }
   crearTarjeta(data: { uid: string; id_estudiante: number; propietario: string | null; vigencia_inicio: string | null; vigencia_termino: string | null }) {
     return this.http.post<Tarjeta>(`${this.base}/tarjetas`, data);
+  }
+  llavesMaestras() { return this.http.get<LlaveMaestra[]>(`${this.base}/maestros`); }
+  crearLlaveMaestra(data: { nombre: string; uid_tarjeta: string; estado: 'activo' | 'inactivo' }) {
+    return this.http.post<LlaveMaestra>(`${this.base}/maestros`, data);
+  }
+  actualizarLlaveMaestra(id: number, data: { nombre: string; uid_tarjeta: string; estado: 'activo' | 'inactivo' }) {
+    return this.http.put<LlaveMaestra>(`${this.base}/maestros/${id}`, data);
   }
   estadoLector() { return this.http.get<{ conectado: boolean; estado: 'conectado' | 'desconectado'; tipo: string; puerto: string; baud: number; lectorListo: boolean; capturando: boolean; error: string | null; ultimoContacto: number | null; timeoutSegundos: number }>(`${this.base}/rfid/reader/status`); }
   asociarTarjetaLeida(idEstudiante: number, captureId: string) {

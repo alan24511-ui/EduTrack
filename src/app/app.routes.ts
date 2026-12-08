@@ -10,6 +10,7 @@ export const routes: Routes = [
   { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard), canActivate: [authGuard] },
   { path: 'estudiantes', loadComponent: () => import('./pages/estudiantes/estudiantes').then((m) => m.Estudiantes), canActivate: [adminGuard] },
   { path: 'tarjetas', loadComponent: () => import('./pages/tarjetas/tarjetas').then((m) => m.Tarjetas), canActivate: [adminGuard] },
+  { path: 'llaves-maestras', loadComponent: () => import('./pages/llaves-maestras/llaves-maestras').then((m) => m.LlavesMaestras), canActivate: [adminGuard] },
   { path: 'permisos-salida', loadComponent: () => import('./pages/permisos-salida/permisos-salida').then((m) => m.PermisosSalida), canActivate: [adminGuard] },
   { path: 'historial', loadComponent: () => import('./pages/historial/historial').then((m) => m.Historial), canActivate: [authGuard] },
   { path: 'admin', loadComponent: () => import('./pages/admin/admin').then((m) => m.Admin), canActivate: [adminGuard] },

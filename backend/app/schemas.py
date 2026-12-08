@@ -79,6 +79,18 @@ class TarjetaCrear(BaseModel):
         return self
 
 
+class MaestroCrear(BaseModel):
+    nombre: str = Field(min_length=2, max_length=150)
+    uid_tarjeta: str = Field(min_length=8, max_length=20, pattern=r"^[0-9A-Fa-f]+$")
+    estado: str = Field(default="activo", pattern=r"^(activo|inactivo)$")
+
+    @model_validator(mode="after")
+    def validar_uid(self):
+        if len(self.uid_tarjeta) not in (8, 14, 20):
+            raise ValueError("El UID debe tener 4, 7 o 10 bytes en hexadecimal.")
+        return self
+
+
 class TutorActualizar(BaseModel):
     nombre: str = Field(min_length=2, max_length=120)
     telefono: str | None = Field(default=None, max_length=30)
