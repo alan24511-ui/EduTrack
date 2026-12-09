@@ -4,7 +4,6 @@ import { inject } from '@angular/core';
 
 import { AuthService } from '../../services/auth.service';
 import { LogoutButton } from '../logout-button/logout-button';
-import { ThemeService } from '../../services/theme.service';
 
 interface ItemMenu {
   texto: string;
@@ -17,12 +16,11 @@ interface ItemMenu {
   imports: [RouterLink, RouterLinkActive, LogoutButton],
   templateUrl: './sidebar.html',
   host: {
-    class: 'col-12 col-md-3 col-lg-3 col-xxl-2 text-white d-flex flex-column py-3 py-md-4',
+    class: 'col-12 col-md-3 col-lg-3 col-xxl-2 bg-primary text-white d-flex flex-column py-3 py-md-4',
   },
 })
 export class Sidebar {
   readonly auth = inject(AuthService);
-  readonly theme = inject(ThemeService);
   menuAbierto = false;
 
   private readonly itemsAdministrador: ItemMenu[] = [
