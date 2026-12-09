@@ -1,17 +1,150 @@
-/* Shared responsive adjustments for the Bootstrap based screens. */
-html,
-body {
-  min-height: 100%;
+/* Asistec design tokens shared by Bootstrap and application screens. */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --app-bg: #f4f6fb;
+  --app-surface: #ffffff;
+  --app-surface-raised: #f8f9fc;
+  --app-surface-muted: #edf0f6;
+  --app-sidebar: #172554;
+  --app-sidebar-hover: #243665;
+  --app-sidebar-active: #2d417d;
+  --app-text: #20263a;
+  --app-text-muted: #68738a;
+  --app-border: #e2e7f0;
+  --app-blue: #2563eb;
+  --app-purple: #7952c7;
+  --app-table-head: #edf0f6;
+  --app-table-hover: #f5f7fb;
+  --app-input: #ffffff;
+  --bs-body-bg: var(--app-bg);
+  --bs-body-color: var(--app-text);
+  --bs-secondary-color: var(--app-text-muted);
+  --bs-tertiary-bg: var(--app-surface-muted);
+  --bs-border-color: var(--app-border);
+  --bs-primary: var(--app-blue);
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-link-color: var(--app-blue);
+  --bs-link-hover-color: #174fbd;
+  --bs-card-bg: var(--app-surface);
+  --bs-modal-bg: var(--app-surface);
+  --bs-form-control-bg: var(--app-input);
+  --bs-white-rgb: 255, 255, 255;
+  --bs-dark-rgb: 32, 38, 58;
+  --bs-light-rgb: 237, 240, 246;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-bg: #191b27;
+  --app-surface: #242738;
+  --app-surface-raised: #2b2f43;
+  --app-surface-muted: #30354a;
+  --app-sidebar: #151a2d;
+  --app-sidebar-hover: #242a42;
+  --app-sidebar-active: #30385a;
+  --app-text: #f3f4fb;
+  --app-text-muted: #a6aec3;
+  --app-border: #3b4158;
+  --app-blue: #5b91f5;
+  --app-purple: #a78bfa;
+  --app-table-head: #2d3246;
+  --app-table-hover: #30364b;
+  --app-input: #202437;
+  --bs-primary-rgb: 91, 145, 245;
+  --bs-link-hover-color: #9ab9ff;
+  --bs-white-rgb: 36, 39, 56;
+  --bs-dark-rgb: 243, 244, 251;
+  --bs-light-rgb: 48, 53, 74;
+}
+
+html, body { min-height: 100%; }
 body {
   overflow-x: hidden;
+  color: var(--app-text);
+  background: var(--app-bg);
+  font-family: Inter, system-ui, sans-serif;
+  transition: color 160ms ease, background-color 160ms ease;
 }
+
+main { min-width: 0; color: var(--app-text); background-color: var(--app-bg); }
+main.text-primary { color: var(--app-text) !important; }
+main .card, .modal-content {
+  color: var(--app-text);
+  background-color: var(--app-surface);
+  border-color: var(--app-border);
+  box-shadow: 0 6px 20px rgb(24 36 64 / 6%);
+}
+:root[data-theme='dark'] main .card, :root[data-theme='dark'] .modal-content {
+  box-shadow: 0 8px 24px rgb(0 0 0 / 16%);
+}
+main .card-header, main .card-footer, .modal-header, .modal-footer {
+  color: var(--app-text);
+  background-color: var(--app-surface-raised);
+  border-color: var(--app-border);
+}
+main .form-control, main .form-select, .modal .form-control, .modal .form-select {
+  color: var(--app-text);
+  background-color: var(--app-input);
+  border-color: var(--app-border);
+}
+main .form-control::placeholder, .modal .form-control::placeholder { color: var(--app-text-muted); }
+main .form-control:focus, main .form-select:focus, .modal .form-control:focus, .modal .form-select:focus {
+  color: var(--app-text);
+  background-color: var(--app-input);
+  border-color: var(--app-blue);
+  box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--app-blue) 20%, transparent);
+}
+main .table {
+  --bs-table-color: var(--app-text);
+  --bs-table-bg: var(--app-surface);
+  --bs-table-border-color: var(--app-border);
+  --bs-table-hover-color: var(--app-text);
+  --bs-table-hover-bg: var(--app-table-hover);
+}
+main .table-light, main .table-primary {
+  --bs-table-color: var(--app-text);
+  --bs-table-bg: var(--app-table-head);
+  --bs-table-border-color: var(--app-border);
+}
+main .table thead th { color: var(--app-text-muted); font-size: .78rem; font-weight: 700; letter-spacing: .04em; }
+main .table > :not(caption) > * > * { border-color: var(--app-border); }
+main .table-striped > tbody > tr:nth-of-type(odd) > * { --bs-table-bg-type: color-mix(in srgb, var(--app-surface-raised) 48%, var(--app-surface)); }
+main .btn, .modal .btn { border-radius: .65rem; transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 100ms ease; }
+main .btn:active, .modal .btn:active { transform: translateY(1px); }
+main .btn:disabled, .modal .btn:disabled { opacity: .58; cursor: not-allowed; }
+main .alert, .modal .alert { border-radius: .7rem; }
+.bg-body-tertiary { background-color: var(--app-surface-muted); }
+.text-secondary { color: var(--app-text-muted); }
 
 app-sidebar {
   min-width: 0;
+  color: #f3f4fb;
+  background: var(--app-sidebar);
+  box-shadow: 5px 0 22px rgb(15 24 49 / 9%);
 }
+app-sidebar .sidebar-brand h1 { color: #f7f8ff; }
+app-sidebar .brand-mark {
+  display: grid;
+  width: 3.4rem;
+  height: 3.4rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: .9rem;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--app-purple) 24%, var(--app-sidebar)), color-mix(in srgb, var(--app-blue) 20%, var(--app-sidebar)));
+}
+app-sidebar .brand-mark img { width: 2.8rem; height: 2.8rem; object-fit: contain; }
+app-sidebar .nav { gap: .2rem; }
+app-sidebar .nav-link { margin: .08rem .65rem; border-radius: .65rem; color: #dfe6f8; transition: background-color 130ms ease, color 130ms ease; }
+app-sidebar .nav-link:hover { background-color: var(--app-sidebar-hover); color: #fff; }
+app-sidebar .nav-link.active { background-color: var(--app-sidebar-active); color: #fff; box-shadow: inset 3px 0 var(--app-purple); }
+app-sidebar .sidebar-profile { margin-top: auto; border-top: 1px solid rgb(255 255 255 / 14%); }
+app-sidebar .sidebar-profile img { object-fit: cover; }
+app-sidebar .theme-toggle { border-color: rgb(255 255 255 / 25%); }
+app-sidebar .theme-toggle:hover { background-color: rgb(255 255 255 / 9%); }
 
+/* Shared responsive adjustments for the Bootstrap based screens. */
 @media (min-width: 768px) {
   .row > app-sidebar {
     flex: 0 0 auto;
@@ -78,6 +211,8 @@ app-sidebar {
   app-sidebar app-logout-button {
     padding: 0.25rem 0.5rem 0;
   }
+
+  app-sidebar .sidebar-profile { display: none !important; }
 
   main {
     min-width: 0;

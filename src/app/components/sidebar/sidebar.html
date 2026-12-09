@@ -1,9 +1,13 @@
-<div class="d-flex align-items-center gap-3 px-4 mb-2 mb-md-4">
-    <img src="img/logo_blanco.png" alt="Logotipo AsisTec" width="80" class="img-fluid">
-    <h1 class="fs-3 fw-normal mb-0">AsisTec</h1>
+<div class="sidebar-brand d-flex align-items-center gap-3 px-3 px-xl-4 mb-2 mb-md-4">
+    <span class="brand-mark"><img src="img/logo_blanco.png" alt="Logotipo AsisTec" class="img-fluid"></span>
+    <h1 class="fs-4 fw-semibold mb-0">AsisTec</h1>
     <button type="button" class="btn btn-outline-light ms-auto d-md-none" (click)="menuAbierto = !menuAbierto"
         [attr.aria-expanded]="menuAbierto" aria-controls="menu-principal" aria-label="Abrir o cerrar menú">
         <span aria-hidden="true">{{ menuAbierto ? '✕' : '☰' }}</span>
+    </button>
+    <button type="button" class="btn btn-outline-light d-md-none" (click)="theme.toggle()"
+        [attr.aria-label]="theme.theme() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+        <span aria-hidden="true">{{ theme.theme() === 'dark' ? '☀' : '☾' }}</span>
     </button>
 </div>
 
@@ -11,14 +15,14 @@
     [class.d-flex]="menuAbierto">
     @for (item of items; track item.texto) {
         @if (item.ruta) {
-            <a [routerLink]="item.ruta" routerLinkActive="bg-white bg-opacity-25" ariaCurrentWhenActive="page"
-                class="nav-link text-white text-nowrap fw-semibold d-flex align-items-center gap-3 px-4 py-2">
+            <a [routerLink]="item.ruta" routerLinkActive="active" ariaCurrentWhenActive="page"
+                class="nav-link text-white fw-semibold d-flex align-items-center gap-3 px-3 px-xl-4 py-2">
                 <img [src]="item.icono" alt="" width="24" height="24">
                 <span>{{ item.texto }}</span>
             </a>
         } @else {
             <span aria-disabled="true" title="La función de reportes todavía no está implementada"
-                class="nav-link text-white text-nowrap fw-semibold d-flex align-items-center gap-3 px-4 py-2 opacity-50">
+                class="nav-link text-white fw-semibold d-flex align-items-center gap-3 px-3 px-xl-4 py-2 opacity-50">
                 <img [src]="item.icono" alt="" width="24" height="24">
                 <span>{{ item.texto }}</span>
             </span>
@@ -26,11 +30,16 @@
     }
 </nav>
 
-<div class="d-none d-md-flex align-items-center gap-3 px-4 pt-3 border-top border-white border-opacity-10">
+<div class="sidebar-profile d-none d-md-flex align-items-center gap-3 px-3 px-xl-4 pt-3">
     <img src="img/v38_56.png" alt="" width="40" height="40" class="rounded-circle bg-white bg-opacity-25">
     <div class="d-flex flex-column text-break">
         <span class="fw-semibold">{{ auth.tutor()?.nombre || auth.rol() }}</span>
         <span class="small opacity-50">{{ auth.tutor()?.correo }}</span>
     </div>
 </div>
+<button type="button" class="btn btn-outline-light mx-3 mt-3 d-none d-md-flex align-items-center justify-content-center gap-2"
+    (click)="theme.toggle()" [attr.aria-label]="theme.theme() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+    <span aria-hidden="true">{{ theme.theme() === 'dark' ? '☀' : '☾' }}</span>
+    <span>{{ theme.theme() === 'dark' ? 'Modo claro' : 'Modo oscuro' }}</span>
+</button>
 <app-logout-button [clases]="'btn btn-link text-white text-start text-decoration-none px-4 mt-2 ' + (menuAbierto ? 'd-block' : 'd-none') + ' d-md-block'" />
